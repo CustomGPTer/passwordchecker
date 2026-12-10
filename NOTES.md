@@ -1,13 +1,7 @@
-Password Checker 1.0.0: the first release.
+Password Checker 1.0.1: clearer attack times.
 
-How long would your password or PIN take to crack? Type it and see, privately, on your phone.
-
-- Eight attackers, weakest first: a friend or partner, a thief with your phone, an online attack, a police forensic lab (up-to-date and older phones), a well-protected leaked database, an encrypted file or backup, a gaming graphics card and a cracking farm.
-- Tap any attacker to see how the time is worked out.
-- Strength from Password Vault's checker, a pattern matcher (names, dates, keyboard runs, swaps like @ for a) and the UK NCSC list of the 100,000 most-used passwords.
-- PIN mode for phone PINs, judged by the order attackers really try PINs in.
-- Compare two passwords, make a strong passphrase, password or PIN, and six short lessons.
-- Protect what matters: how proper encryption works, with Password Vault, Torus File Manager and iLock.
-- No internet permission, nothing saved, screenshots blocked, everything wiped when you leave the app.
+- "Who could crack it?" is now in two groups: "If someone has your phone" (friend or partner, thief, police forensic lab) and "If your password leaks or a file is copied" (online attack, leaked database, encrypted file, gaming graphics card, cracking farm).
+- Each group explains why the times differ: on a phone every guess goes through the phone itself, which slows it down, while a stolen password file can be attacked on any computer as fast as the hardware allows. That's why a graphics card can be quicker than a police lab.
+- The same groups are used in Compare and in Learn.
 
 Android 10 or later. SHA-256 of PasswordChecker.apk is in SHA256SUMS.
