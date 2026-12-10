@@ -1,7 +1,6 @@
-Password Checker 1.0.1: clearer attack times.
+Password Checker 1.0.2: numbers explained.
 
-- "Who could crack it?" is now in two groups: "If someone has your phone" (friend or partner, thief, police forensic lab) and "If your password leaks or a file is copied" (online attack, leaked database, encrypted file, gaming graphics card, cracking farm).
-- Each group explains why the times differ: on a phone every guess goes through the phone itself, which slows it down, while a stolen password file can be attacked on any computer as fast as the hardware allows. That's why a graphics card can be quicker than a police lab.
-- The same groups are used in Compare and in Learn.
+- Type a number and a note now explains how it's rated. Up to 16 digits is rated as a phone PIN, where the phone slows attackers down, with a pointer to how the same number would do as a website password.
+- 17 digits or more can't be an Android PIN, so it's rated as a password, and the note says why it can score far lower than a slightly shorter number.
 
 Android 10 or later. SHA-256 of PasswordChecker.apk is in SHA256SUMS.
