@@ -12,13 +12,29 @@
 
 Password Checker shows how strong a password or PIN really is and how long it would take to crack, from a friend guessing your phone PIN to a police forensic lab, a leaked database and a cracking farm. Everything happens on your phone: no internet permission, nothing saved, screenshots blocked.
 
-- Eight attackers, from a friend guessing your phone PIN to a police forensic lab, a leaked database, a gaming graphics card and a cracking farm, each with a time and a bar
-- Tap any attacker to see exactly how the time is worked out
-- Strength from Password Vault's checker, a pattern matcher that spots names, dates, keyboard runs and swaps like @ for a, and the UK National Cyber Security Centre's 100,000 most-used passwords
-- PIN mode: PINs are judged by the order attackers really try them in
-- Compare two passwords, make a strong one (passphrase, password or PIN), and learn what actually makes a difference
-- No internet permission, nothing saved, screenshots blocked, everything wiped when you leave the app
-- No adverts, no account, no tracking
+### Who could crack it
+
+- **Friend or partner:** Someone who knows your birthday and pets, trying your phone's lock screen by hand.
+- **Thief with your phone:** The most common PINs and passwords first, with Android's lock-screen waits.
+- **Police forensic lab:** An up-to-date phone, where the security chip keeps the waits, and an older or unpatched phone, where a lab can skip them.
+- **Online attack:** About 100 guesses an hour against a website that limits logins.
+- **Leaked databases:** A well-protected website's stolen password file, and a badly protected one attacked with a gaming graphics card.
+- **Encrypted files and cracking farms:** A protected ZIP or backup, and racks of graphics cards testing 100 trillion guesses a second.
+
+### How strong is it
+
+- **Three checks:** Password Vault's own checker, the zxcvbn pattern matcher and the UK NCSC list of the 100,000 most-used passwords.
+- **How an attacker sees it:** The pieces an attacker tries: common passwords, words, names, years, keyboard runs and swaps like @ for a.
+- **PIN mode:** PINs are judged by the order attackers really try them in: common PINs, patterns, keypad shapes, then dates.
+- **How we worked it out:** Tap any attacker to see their speed and the waits your phone adds.
+
+### Make it better
+
+- **Generator:** Password Vault's generator: six-word passphrases, passwords up to 64 characters, and PINs that are never obvious.
+- **Compare two:** See which of two passwords lasts longer, and by how much, against every attacker.
+- **Learn:** Six short lessons: how cracking works, length, passphrases, two-step login, reuse and better PINs.
+- **Share a result:** A result card to share, which never shows the password.
+- **Quick Settings tile:** Pull down and tap to check a password straight away.
 
 ## Download the Password Checker APK
 
