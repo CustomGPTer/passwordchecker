@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 10 and 11 start screen: the mark in the same place and size as on Android 12+ and the opening screen's first frame. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/opening" />
+    <item android:drawable="@drawable/splash_art" android:gravity="center" android:width="240dp" android:height="240dp" />
+</layer-list>
