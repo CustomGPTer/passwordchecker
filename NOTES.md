@@ -1,5 +1,8 @@
-Password Checker 1.0.3: easier to read in the light theme.
+Password Checker 1.0.4
 
-- Coloured text and icons in the light theme use deeper shades, so labels like Offline, PIN mode and the attacker pieces stand out clearly on white. The dark theme is unchanged.
+New
+- Password Checker is now open source under the GNU GPL version 3. Anyone can read the code, check what it does and build it themselves: github.com/CustomGPTer/passwordchecker
+- Settings > Torus Apps has an "Open source (GPL-3.0)" row that opens the source code and licence, and a credit line.
+- Each release is now checked automatically against the published source, file for file.
 
-Android 10 or later. SHA-256 of PasswordChecker.apk is in SHA256SUMS.
+Nothing else has changed. Install over your current Password Checker to keep everything.
