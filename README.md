@@ -58,6 +58,7 @@ Password Checker shows how strong a password or PIN really is and how long it wo
 - **Learn:** Six short lessons: how cracking works, length, passphrases, two-step login, reuse and better PINs.
 - **Share a result:** A result card to share, which never shows the password.
 - **Quick Settings tile:** Pull down and tap to check a password straight away.
+- **Eight languages:** English, French, Spanish, German, Portuguese (Brazil), Russian, Hindi and Simplified Chinese. It follows your phone, or pick one in Settings > Language.
 
 ## Download the Password Checker APK
 

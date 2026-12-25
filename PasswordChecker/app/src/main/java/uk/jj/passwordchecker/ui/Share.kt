@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import uk.jj.passwordchecker.Str
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -55,11 +56,11 @@ object ShareCard {
         p.color = col; p.textSize = 120f; p.isFakeBoldText = true
         cv.drawText("${a.score}", cx, cy + 40f, p)
         p.isFakeBoldText = false; p.textSize = 34f; p.color = 0xFF6C769F.toInt()
-        cv.drawText("of 4", cx, cy + 92f, p)
+        cv.drawText(Str.t(R.string.of_4), cx, cy + 92f, p)
         p.color = col; p.textSize = 76f; p.isFakeBoldText = true
-        cv.drawText(a.label, cx, 640f, p)
+        cv.drawText(Words.show(a.label), cx, 640f, fit(p, Words.show(a.label), w - 120f))
         p.isFakeBoldText = false; p.textSize = 34f; p.color = 0xFFA7B0D6.toInt()
-        cv.drawText((if (a.isPin) "My phone PIN" else "My password") + " would take…", cx, 700f, p)
+        Str.t(if (a.isPin) R.string.share_pin_would_take else R.string.share_password_would_take).let { cv.drawText(it, cx, 700f, fit(p, it, w - 120f)) }
 
         // Four key attackers
         val picks = if (a.isPin) listOf(ScenarioId.FRIEND, ScenarioId.THIEF, ScenarioId.POLICE, ScenarioId.ONLINE) else listOf(ScenarioId.ONLINE, ScenarioId.LEAK_SLOW, ScenarioId.GPU, ScenarioId.FARM)
@@ -72,9 +73,14 @@ object ShareCard {
             p.color = 0xFF0E1430.toInt(); cv.drawRoundRect(RectF(90f, y - 60f, w - 90f, y + 36f), 28f, 28f, p)
             p.color = lc; cv.drawCircle(140f, y - 12f, 12f, p)
             p.color = 0xFFEEF2FF.toInt(); p.textSize = 34f; p.isFakeBoldText = false
-            cv.drawText(o.scenario.title + if (id == ScenarioId.POLICE) " (older phone)" else "", 172f, y, p)
+            val who = if (id == ScenarioId.POLICE) Str.t(R.string.share_police_older_phone) else Words.show(o.scenario.title)
+            val t = Words.shortTime(line.seconds)
+            // Both sit on one line, so they get smaller together if a language needs more room than the card has.
+            val wide = p.measureText(who); p.isFakeBoldText = true; val all = wide + p.measureText(t); p.isFakeBoldText = false
+            val room = w - 120f - 172f - 24f
+            if (all > room) p.textSize = 34f * room / all
+            cv.drawText(who, 172f, y, p)
             p.textAlign = Paint.Align.RIGHT; p.color = lc; p.isFakeBoldText = true
-            val t = Scenarios.short(line.seconds)
             cv.drawText(t, w - 120f, y, p)
             p.textAlign = Paint.Align.LEFT; p.isFakeBoldText = false
             y += 118f
@@ -83,22 +89,25 @@ object ShareCard {
         p.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, intArrayOf(Brand.Blue.toArgb(), Brand.Violet.toArgb(), Brand.Teal.toArgb()), null, Shader.TileMode.CLAMP)
         cv.drawRect(0f, h - 10f, w.toFloat(), h.toFloat(), p); p.shader = null
         p.textAlign = Paint.Align.CENTER; p.color = 0xFFEEF2FF.toInt(); p.textSize = 36f; p.isFakeBoldText = true
-        cv.drawText("Checked privately with Password Checker", cx, h - 110f, p)
+        Str.t(R.string.checked_privately_with_password_checker).let { cv.drawText(it, cx, h - 110f, fit(p, it, w - 80f)) }
         p.isFakeBoldText = false; p.color = 0xFF22D3B6.toInt(); p.textSize = 30f
-        cv.drawText("torusapps.com  ·  the password never leaves the phone", cx, h - 62f, p)
+        Str.t(R.string.torusapps_com_the_password_never_leaves).let { cv.drawText(it, cx, h - 62f, fit(p, it, w - 80f)) }
         return bmp
     }
+
+    /** Makes a line smaller if it would be wider than the card. */
+    private fun fit(p: Paint, s: String, room: Float): Paint = p.apply { val w = measureText(s); if (w > room) textSize = textSize * room / w }
 
     fun share(context: Context, a: Analysis) {
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val f = File(dir, "password-check.png")
         f.outputStream().use { render(context, a).compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val uri = FileProvider.getUriForFile(context, context.packageName + ".files", f)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", f)
         val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
-            .putExtra(Intent.EXTRA_TEXT, "How long would my password take to crack? Checked privately with Password Checker: https://torusapps.com/passwordchecker/")
+            .putExtra(Intent.EXTRA_TEXT, Str.f(R.string.share_message, "https://torusapps.com/passwordchecker/"))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(send, "Share result").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, Str.t(R.string.share_result)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 

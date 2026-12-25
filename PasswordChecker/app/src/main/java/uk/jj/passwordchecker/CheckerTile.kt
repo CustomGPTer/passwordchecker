@@ -13,7 +13,7 @@ import android.service.quicksettings.TileService
 /** Quick Settings tile: pull down and tap to open the checker, ready to type. */
 class CheckerTile : TileService() {
     override fun onStartListening() {
-        qsTile?.apply { state = Tile.STATE_INACTIVE; label = "Check a password"; updateTile() }
+        qsTile?.apply { state = Tile.STATE_INACTIVE; label = Str.t(R.string.check_a_password); updateTile() }
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")

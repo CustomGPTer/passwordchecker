@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import uk.jj.passwordchecker.Str
+import uk.jj.passwordchecker.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
@@ -43,36 +45,30 @@ import uk.jj.passwordchecker.engine.Scenarios
 
 data class Lesson(val icon: ImageVector, val color: Color, val title: String, val lead: String, val body: String)
 
-val Lessons = listOf(
+val Lessons get() = listOf(
     Lesson(
-        Icons.Rounded.Key, Brand.Blue, "How cracking really works", "Attackers don't try every password. They try the likely ones first.",
-        "They start with passwords from earlier leaks, then dictionary words, names, places and dates, then the same again with capitals, numbers on the end and swaps like @ for a. " +
-            "Only after all that do they try random combinations. That's why P@ssw0rd! falls in seconds, however clever it looks.",
+        Icons.Rounded.Key, Brand.Blue, Str.t(R.string.how_cracking_really_works), Str.t(R.string.attackers_dont_try_every_password_they),
+        Str.t(R.string.they_start_with_passwords_from_earlier),
     ),
     Lesson(
-        Icons.Rounded.Straighten, Brand.Violet, "Length beats symbols", "Every extra character multiplies the work.",
-        "Adding one random character makes a password dozens of times harder to crack. Adding a symbol to a short word barely helps, because attackers try that automatically. " +
-            "Twenty small letters chosen at random are far stronger than eight characters full of symbols.",
+        Icons.Rounded.Straighten, Brand.Violet, Str.t(R.string.length_beats_symbols), Str.t(R.string.every_extra_character_multiplies_the_work),
+        Str.t(R.string.adding_one_random_character_makes_a),
     ),
     Lesson(
-        Icons.Rounded.TextFields, Brand.Teal, "Passphrases are easy and strong", "Six random words beat a complicated password.",
-        "A passphrase like glider-lantern-pebble-cactus-velvet-yonder is easy to picture and type. Even if an attacker knows the word list, a cracking farm would need decades, and against a well-protected file it's practically impossible. " +
-            "Let a generator pick the words: people tend to choose words that go together, and attackers know it.",
+        Icons.Rounded.TextFields, Brand.Teal, Str.t(R.string.passphrases_are_easy_and_strong), Str.t(R.string.six_random_words_beat_a_complicated),
+        Str.t(R.string.a_passphrase_like_glider_lantern_pebble),
     ),
     Lesson(
-        Icons.Rounded.VerifiedUser, Color(0xFF4ADE80), "Turn on two-step login", "A leaked password alone is no longer enough.",
-        "Switch it on for email, banking and social media. Even if someone learns your password, they also need the code from your phone or a security key. " +
-            "Your email account matters most, because it can reset every other password.",
+        Icons.Rounded.VerifiedUser, Color(0xFF4ADE80), Str.t(R.string.turn_on_two_step_login), Str.t(R.string.a_leaked_password_alone_is_no),
+        Str.t(R.string.switch_it_on_for_email_banking),
     ),
     Lesson(
-        Icons.Rounded.LinkOff, Color(0xFFFF8A3D), "Never reuse a password", "One leak shouldn't open every door.",
-        "When a website is hacked, criminals try the same email and password on banks, shops and email straight away. " +
-            "Use a different password for every account. A password manager such as Password Vault remembers them for you.",
+        Icons.Rounded.LinkOff, Color(0xFFFF8A3D), Str.t(R.string.never_reuse_a_password), Str.t(R.string.one_leak_shouldnt_open_every_door),
+        Str.t(R.string.when_a_website_is_hacked_criminals),
     ),
     Lesson(
-        Icons.Rounded.Dialpad, Color(0xFFFF5470), "Better phone PINs", "Six digits or more, and nothing about you.",
-        "Avoid birthdays, years, repeats like 1111, runs like 1234 and shapes on the keypad like 2580. Use at least six digits. " +
-            "Some phones can wipe themselves after too many wrong tries; turn that on if yours can, and keep a backup.",
+        Icons.Rounded.Dialpad, Color(0xFFFF5470), Str.t(R.string.better_phone_pins), Str.t(R.string.six_digits_or_more_and_nothing),
+        Str.t(R.string.avoid_birthdays_years_repeats_like_1111),
     ),
 )
 
@@ -82,12 +78,12 @@ fun LearnScreen(vm: AppViewModel) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top + 8.dp, bottom = 28.dp)) {
         item {
-            ScreenHeader("Stay a step ahead", "Six short lessons that make the biggest difference, then how every time in the app is worked out.")
+            ScreenHeader(Str.t(R.string.stay_a_step_ahead), Str.t(R.string.six_short_lessons_that_make_the))
             Spacer(Modifier.height(18.dp))
         }
         items(Lessons) { l -> LessonCard(l); Spacer(Modifier.height(12.dp)) }
         item {
-            SectionTitle("How we work out the times", "Estimates for an average attack. A lucky attacker can be faster; a careful one slower.")
+            SectionTitle(Str.t(R.string.how_we_work_out_the_times), Str.t(R.string.estimates_for_an_average_attack_a))
         }
         items(Scenarios.all) { s ->
             if (Scenarios.all.first { it.group == s.group } === s) GroupHeader(s.group)
@@ -95,21 +91,19 @@ fun LearnScreen(vm: AppViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(s.id.icon(), Brand.Blue, 38.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text(s.title, style = MaterialTheme.typography.titleSmall, color = p.ink)
+                    Text(Words.show(s.title), style = MaterialTheme.typography.titleSmall, color = p.ink)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(s.method, style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
+                Text(Words.show(s.method), style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
             }
             Spacer(Modifier.height(10.dp))
         }
         item {
             GlassCard(padding = 16.dp) {
-                Text("Where the strength comes from", style = MaterialTheme.typography.titleSmall, color = p.ink)
+                Text(Str.t(R.string.where_the_strength_comes_from), style = MaterialTheme.typography.titleSmall, color = p.ink)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Three checks run on your phone and the lowest answer wins: Password Vault's checker (common passwords, repeats, keyboard runs, dates and words), " +
-                        "the zxcvbn pattern matcher (names, words, swapped letters, keyboard shapes, years and sequences) and the UK National Cyber Security Centre's list of the 100,000 most-used leaked passwords. " +
-                        "PINs are judged by the order attackers really try PINs in: the most common first, then patterns, then dates.",
+                    Str.t(R.string.three_checks_run_on_your_phone),
                     style = MaterialTheme.typography.bodySmall, color = p.inkSoft,
                 )
             }
@@ -127,10 +121,10 @@ private fun LessonCard(l: Lesson) {
             IconBadge(l.icon, l.color, 50.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(l.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                FitText(l.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
                 Text(l.lead, style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
             }
-            Icon(Icons.Rounded.ExpandMore, if (open) "Hide" else "Read more", tint = p.inkFaint, modifier = Modifier.rotate(if (open) 180f else 0f))
+            Icon(Icons.Rounded.ExpandMore, if (open) Str.t(R.string.hide) else Str.t(R.string.read_more), tint = p.inkFaint, modifier = Modifier.rotate(if (open) 180f else 0f))
         }
         AnimatedVisibility(open) {
             Text(l.body, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 12.dp))

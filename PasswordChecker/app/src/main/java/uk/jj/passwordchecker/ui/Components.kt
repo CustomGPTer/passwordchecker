@@ -3,6 +3,13 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import uk.jj.passwordchecker.Str
 import android.annotation.SuppressLint
 import android.graphics.Typeface
 import android.text.InputType
@@ -147,6 +154,40 @@ fun Pill(text: String, tone: Color, modifier: Modifier = Modifier, icon: ImageVe
     }
 }
 
+/**
+ * A short label. English is drawn exactly as [Text] draws it. The other languages have longer words, so the letters
+ * get slightly smaller when a word would otherwise be split across two lines or cut off.
+ */
+@Composable
+fun FitText(
+    text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, style: TextStyle, fontSize: TextUnit = TextUnit.Unspecified,
+    fontWeight: FontWeight? = null, textAlign: TextAlign? = null, maxLines: Int = Int.MAX_VALUE,
+) {
+    if (Str.english()) {
+        Text(text, modifier, color = color, fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, maxLines = maxLines, style = style)
+        return
+    }
+    val full = style.merge(fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign ?: TextAlign.Unspecified)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val width = constraints.maxWidth
+        val fitted = remember(text, full, width, measurer) {
+            generateSequence(1f) { it - 0.05f }.takeWhile { it > 0.65f }.map { full.copy(fontSize = full.fontSize * it) }.let { sizes ->
+                sizes.firstOrNull { s -> measurer.measure(text, s, maxLines = maxLines, constraints = Constraints(maxWidth = width)).let { !it.hasVisualOverflow && !splitsAWord(it) } } ?: sizes.last()
+            }
+        }
+        Text(text, color = color, maxLines = maxLines, style = fitted)
+    }
+}
+
+private fun splitsAWord(r: TextLayoutResult): Boolean {
+    val t = r.layoutInput.text.text
+    return (0 until r.lineCount - 1).any { i -> val e = r.getLineEnd(i); e in 1 until t.length && inWord(t[e - 1]) && inWord(t[e]) }
+}
+
+/** Letters, digits and the vowel signs Hindi writes around them. Chinese may break anywhere. */
+private fun inWord(c: Char) = !Character.isIdeographic(c.code) && (c.isLetterOrDigit() || Character.getType(c) in listOf(Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt()))
+
 /** Gradient call-to-action button. */
 @Composable
 fun AuroraButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) {
@@ -162,7 +203,7 @@ fun AuroraButton(text: String, modifier: Modifier = Modifier, icon: ImageVector?
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
-        Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, fontSize = 15.sp)
+        FitText(text, color = Color.White, style = MaterialTheme.typography.labelLarge, fontSize = 15.sp)
     }
 }
 
@@ -182,7 +223,7 @@ fun GhostButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? 
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) { Icon(icon, null, tint = p.ink, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
-        Text(text, color = p.ink, style = MaterialTheme.typography.labelLarge, fontSize = 15.sp)
+        FitText(text, color = p.ink, style = MaterialTheme.typography.labelLarge, fontSize = 15.sp)
     }
 }
 
@@ -204,7 +245,7 @@ fun Segmented(options: List<String>, selected: Int, modifier: Modifier = Modifie
                     .padding(vertical = 11.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) Color.White else p.inkSoft, textAlign = TextAlign.Center)
+                FitText(label, if (Str.english()) Modifier else Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelLarge, color = if (on) Color.White else p.inkSoft, textAlign = TextAlign.Center)
             }
         }
     }
@@ -278,10 +319,10 @@ fun SecureField(
             },
         )
         if (value.isNotEmpty()) IconButton(onClick = { field[0]?.setText("") ?: onChange("") }) {
-            Icon(Icons.Rounded.Close, "Clear", tint = p.inkFaint)
+            Icon(Icons.Rounded.Close, Str.t(R.string.clear), tint = p.inkFaint)
         }
         IconButton(onClick = { onShow(!show) }) {
-            Icon(if (show) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (show) "Hide password" else "Show password", tint = p.inkSoft)
+            Icon(if (show) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (show) Str.t(R.string.hide_password) else Str.t(R.string.show_password), tint = p.inkSoft)
         }
     }
 }

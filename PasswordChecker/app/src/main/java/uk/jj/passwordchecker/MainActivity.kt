@@ -42,6 +42,11 @@ class MainActivity : ComponentActivity() {
 
     private val vm: AppViewModel by viewModels()
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base)
+        Str.apply(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Nothing on screen can be captured: no screenshots, no screen recording, no recent-apps preview.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -66,7 +71,7 @@ class MainActivity : ComponentActivity() {
                         AppRoot(
                             vm,
                             onShare = { a -> markSharing(); runCatching { ShareCard.share(ctx, a) } },
-                            onCopy = { s -> Clip.copy(ctx, s, vm.clearClipboard); android.widget.Toast.makeText(ctx, if (vm.clearClipboard) "Copied. Cleared in 30 seconds." else "Copied", android.widget.Toast.LENGTH_SHORT).show() },
+                            onCopy = { s -> Clip.copy(ctx, s, vm.clearClipboard); android.widget.Toast.makeText(ctx, if (vm.clearClipboard) Str.t(R.string.copied_cleared_in_30_seconds) else Str.t(R.string.copied), android.widget.Toast.LENGTH_SHORT).show() },
                         )
                         if (opening) OpeningScreen(onDone = { opening = false })
                     }

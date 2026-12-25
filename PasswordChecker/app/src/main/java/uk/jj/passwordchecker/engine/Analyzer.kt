@@ -154,8 +154,8 @@ class Analyzer(private val words: Set<String>, private val leaked: Map<String, I
 
         // zxcvbn's own advice, in plain UK English.
         if (!isPin) {
-            zx.feedback.warning?.takeIf { it.isNotBlank() }?.let { findings += Finding(ukEnglish(it), severe = score <= 1) }
-            zx.feedback.suggestions.forEach { findings += Finding(ukEnglish(it)) }
+            zx.feedback.getWarning(java.util.Locale.ROOT)?.takeIf { it.isNotBlank() }?.let { findings += Finding(ukEnglish(it), severe = score <= 1) }
+            zx.feedback.getSuggestions(java.util.Locale.ROOT).forEach { findings += Finding(ukEnglish(it)) }
             if (password.length < 12 && score <= 2) findings += Finding("Use at least 14 characters. Length makes far more difference than symbols.")
             if (personalHit) findings += Finding("Names, dates and years connected to you are the first things people who know you will try.")
         }

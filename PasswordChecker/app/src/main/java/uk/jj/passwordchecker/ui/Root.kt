@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import uk.jj.passwordchecker.Str
 import uk.jj.passwordchecker.engine.Analysis
 
 /** The main screens with a bottom bar docked to the bottom edge. */
@@ -72,7 +73,7 @@ fun AppRoot(vm: AppViewModel, onShare: (Analysis) -> Unit, onCopy: (String) -> U
                         selected = vm.tab == t,
                         onClick = { vm.tab = t },
                         icon = { Icon(icon, null) },
-                        label = { Text(t.label, style = MaterialTheme.typography.labelMedium) },
+                        label = { FitText(Str.t(t.label), style = MaterialTheme.typography.labelMedium) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color.White,
                             selectedTextColor = if (p.dark) Color.White else p.ink,

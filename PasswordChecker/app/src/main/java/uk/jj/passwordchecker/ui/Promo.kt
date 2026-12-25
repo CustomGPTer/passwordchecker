@@ -3,11 +3,13 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import uk.jj.passwordchecker.Str
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,49 +49,52 @@ import uk.jj.passwordchecker.engine.Analysis
 /** Jonathan Jackson's apps that finish the job a strong password starts. */
 enum class PromoApp(
     val title: String,
-    val tagline: String,
+    @StringRes private val taglineId: Int,
     @DrawableRes val icon: Int,
     val url: String,
     val tint: Color,
-    val features: List<String>,
+    private val featureIds: List<Int>,
 ) {
     VAULT(
-        "Password Vault", "The encrypted password manager that never goes online", R.drawable.promo_passwordvault, TorusLinks.VAULT, Color(0xFF3FE0B0),
+        "Password Vault", R.string.promo_vault_tagline, R.drawable.promo_passwordvault, TorusLinks.VAULT, Color(0xFF3FE0B0),
         listOf(
-            "AES-256 encryption with Argon2id key-stretching, so every guess at your master password is slow",
-            "Creates and remembers a different strong password for every account",
-            "Fingerprint unlock, and copied passwords are wiped from the clipboard",
-            "Encrypted backups you keep. No account, no cloud, no internet permission",
+            R.string.promo_vault_1,
+            R.string.promo_vault_2,
+            R.string.promo_vault_3,
+            R.string.promo_vault_4,
         ),
     ),
     FILES(
-        "Torus File Manager", "A private file manager with an encrypted vault", R.drawable.promo_torus_file_manager, TorusLinks.FILES, Color(0xFF5BA8FF),
+        "Torus File Manager", R.string.promo_files_tagline, R.drawable.promo_torus_file_manager, TorusLinks.FILES, Color(0xFF5BA8FF),
         listOf(
-            "An encrypted vault for private photos, documents and backups",
-            "Argon2id key-stretching, with the vault key tied to your phone's security chip",
-            "Growing waits after wrong passwords, and an optional erase after 10",
-            "Every copy checked with SHA-256. No internet permission at all",
+            R.string.promo_files_1,
+            R.string.promo_files_2,
+            R.string.promo_files_3,
+            R.string.promo_files_4,
         ),
     ),
     LOCK(
-        "iLock", "The app locker that cannot go online", R.drawable.promo_ilock, TorusLinks.LOCK, Color(0xFF6E9BFF),
+        "iLock", R.string.promo_lock_tagline, R.drawable.promo_ilock, TorusLinks.LOCK, Color(0xFF6E9BFF),
         listOf(
-            "A PIN, pattern or fingerprint in front of banking, photos and messages",
-            "Logs wrong tries and can take a photo of whoever made them",
-            "Guards Settings and app installs, and can stop itself being removed",
-            "Hide apps behind a fake crash screen. No internet permission",
+            R.string.promo_lock_1,
+            R.string.promo_lock_2,
+            R.string.promo_lock_3,
+            R.string.promo_lock_4,
         ),
-    ),
+    );
+
+    val tagline: String get() = Str.t(taglineId)
+    val features: List<String> get() = featureIds.map { Str.t(it) }
 }
 
 /** Which app helps most with this result, and why. Null when nothing has been checked yet. */
 fun recommend(a: Analysis?): Pair<PromoApp, String>? = when {
     a == null -> null
-    a.isPin && a.score <= 2 -> PromoApp.LOCK to "Your PIN is all that stands between a thief and every app on your phone. iLock adds a second lock to the apps that matter most."
-    a.isPin -> PromoApp.LOCK to "A good PIN guards the phone. iLock gives banking, photos and messages their own lock as well."
-    a.leakedRank != null || a.score <= 1 -> PromoApp.VAULT to "Let Password Vault create and remember a different strong password for every account, so one leak can't unlock the rest."
-    a.score == 2 -> PromoApp.VAULT to "Password Vault makes passwords like the Very strong ones here, and remembers them for you."
-    else -> PromoApp.FILES to "Strong password. Keep your private files just as safe in an encrypted vault on your phone."
+    a.isPin && a.score <= 2 -> PromoApp.LOCK to Str.t(R.string.your_pin_is_all_that_stands)
+    a.isPin -> PromoApp.LOCK to Str.t(R.string.a_good_pin_guards_the_phone)
+    a.leakedRank != null || a.score <= 1 -> PromoApp.VAULT to Str.t(R.string.let_password_vault_create_and_remember)
+    a.score == 2 -> PromoApp.VAULT to Str.t(R.string.password_vault_makes_passwords_like_the)
+    else -> PromoApp.FILES to Str.t(R.string.strong_password_keep_your_private_files)
 }
 
 fun Context.openLink(url: String) {
@@ -101,16 +106,16 @@ fun Context.openLink(url: String) {
 fun ProtectSection(analysis: Analysis?) {
     val p = LocalPalette.current
     val pick = recommend(analysis)
-    SectionTitle("Protect what matters", "A strong password is step one. Proper encryption keeps your things safe even when someone has your phone or a copy of your files.")
+    SectionTitle(Str.t(R.string.protect_what_matters), Str.t(R.string.a_strong_password_is_step_one))
     GlassCard(border = Brand.auroraD.let { Brush.linearGradient(listOf(Brand.Blue.copy(alpha = 0.5f), Brand.Violet.copy(alpha = 0.5f), Brand.Teal.copy(alpha = 0.4f))) }) {
-        Text("What proper encryption does", style = MaterialTheme.typography.titleMedium, color = p.ink)
+        Text(Str.t(R.string.what_proper_encryption_does), style = MaterialTheme.typography.titleMedium, color = p.ink)
         Spacer(Modifier.height(10.dp))
-        Explain(Icons.Rounded.EnhancedEncryption, Brand.Blue, "Scrambles your data", "AES-256 encryption turns files and passwords into noise that is useless without the key.")
-        Explain(Icons.Rounded.HourglassBottom, Brand.Violet, "Makes every guess slow", "Key-stretching such as Argon2id makes each guess take real time and memory, so even a cracking farm crawls.")
-        Explain(Icons.Rounded.Memory, Brand.Teal, "Uses your phone's security chip", "The key is tied to the phone, and the chip limits wrong tries, so a copy of the files on its own is not enough.")
-        Explain(Icons.Rounded.CloudOff, Color(0xFF4ADE80), "Keeps it off the internet", "No cloud and no internet permission means there is no server to hack and nothing to leak.")
+        Explain(Icons.Rounded.EnhancedEncryption, Brand.Blue, Str.t(R.string.scrambles_your_data), Str.t(R.string.aes_256_encryption_turns_files_and))
+        Explain(Icons.Rounded.HourglassBottom, Brand.Violet, Str.t(R.string.makes_every_guess_slow), Str.t(R.string.key_stretching_such_as_argon2id_makes))
+        Explain(Icons.Rounded.Memory, Brand.Teal, Str.t(R.string.uses_your_phones_security_chip), Str.t(R.string.the_key_is_tied_to_the))
+        Explain(Icons.Rounded.CloudOff, Color(0xFF4ADE80), Str.t(R.string.keeps_it_off_the_internet), Str.t(R.string.no_cloud_and_no_internet_permission))
         Spacer(Modifier.height(4.dp))
-        Text("These apps by Torus Apps do all of this, free and with no adverts.", style = MaterialTheme.typography.bodyMedium, color = p.inkSoft)
+        Text(Str.t(R.string.these_apps_by_torus_apps_do), style = MaterialTheme.typography.bodyMedium, color = p.inkSoft)
     }
     Spacer(Modifier.height(14.dp))
     val order = buildList { pick?.let { add(it.first) }; PromoApp.entries.forEach { if (it !in this) add(it) } }
@@ -127,7 +132,7 @@ private fun Explain(icon: androidx.compose.ui.graphics.vector.ImageVector, color
         IconBadge(icon, color, 38.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = p.ink)
+            FitText(title, style = MaterialTheme.typography.titleSmall, color = p.ink)
             Text(body, style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
         }
     }
@@ -139,7 +144,7 @@ fun AppCard(app: PromoApp, reason: String?) {
     val ctx = LocalContext.current
     GlassCard(border = if (reason != null) Brush.linearGradient(listOf(app.tint, Brand.Violet)) else null) {
         if (reason != null) {
-            Pill("Recommended for you", app.tint, icon = Icons.Rounded.AutoAwesome)
+            Pill(Str.t(R.string.recommended_for_you), app.tint, icon = Icons.Rounded.AutoAwesome)
             Spacer(Modifier.height(12.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -150,7 +155,7 @@ fun AppCard(app: PromoApp, reason: String?) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(app.title, style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Text(app.tagline, style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
+                FitText(app.tagline, style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
             }
         }
         if (reason != null) {
@@ -162,12 +167,12 @@ fun AppCard(app: PromoApp, reason: String?) {
             Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Rounded.CheckCircle, null, tint = p.deep(app.tint), modifier = Modifier.size(18.dp).padding(top = 1.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(f, style = MaterialTheme.typography.bodyMedium, color = p.inkSoft, modifier = Modifier.weight(1f))
+                FitText(f, style = MaterialTheme.typography.bodyMedium, color = p.inkSoft, modifier = Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AuroraButton("Get it on Torus Apps", Modifier.fillMaxWidth(), icon = Icons.Rounded.Download) { ctx.openLink(app.url) }
+            AuroraButton(Str.t(R.string.get_it_on_torus_apps), Modifier.fillMaxWidth(), icon = Icons.Rounded.Download) { ctx.openLink(app.url) }
         }
     }
 }

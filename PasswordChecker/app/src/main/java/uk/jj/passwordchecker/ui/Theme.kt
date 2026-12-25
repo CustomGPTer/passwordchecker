@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import uk.jj.passwordchecker.Str
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -91,7 +92,7 @@ val Manrope = FontFamily(manrope(400), manrope(500), manrope(600), manrope(700),
 
 private fun typography(): Typography {
     val base = Typography()
-    fun TextStyle.m(w: FontWeight, ls: Float = 0f) = copy(fontFamily = Manrope, fontWeight = w, letterSpacing = ls.sp)
+    fun TextStyle.m(w: FontWeight, ls: Float = 0f) = copy(fontFamily = Manrope, fontWeight = w, letterSpacing = Str.spacing(ls).sp)
     return base.copy(
         displayLarge = base.displayLarge.m(FontWeight.ExtraBold, -1f),
         displayMedium = base.displayMedium.m(FontWeight.ExtraBold, -0.8f),

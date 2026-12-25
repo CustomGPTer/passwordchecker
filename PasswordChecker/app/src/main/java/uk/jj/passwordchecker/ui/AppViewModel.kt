@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import uk.jj.passwordchecker.R
 import uk.jj.passwordchecker.engine.Analysis
 import uk.jj.passwordchecker.engine.Analyzer
 import uk.jj.passwordchecker.engine.GeneratorMode
@@ -22,7 +23,7 @@ import uk.jj.passwordchecker.engine.GeneratorOptions
 import uk.jj.passwordchecker.engine.Lists
 import uk.jj.passwordchecker.engine.PasswordEngine
 
-enum class Tab(val label: String) { CHECK("Check"), GENERATE("Generate"), LEARN("Learn"), SETTINGS("Settings") }
+enum class Tab(@androidx.annotation.StringRes val label: Int) { CHECK(R.string.tab_check), GENERATE(R.string.tab_generate), LEARN(R.string.tab_learn), SETTINGS(R.string.settings) }
 
 /** Only appearance settings are saved. Passwords, results and history are never written anywhere. */
 class Settings(context: Context) {

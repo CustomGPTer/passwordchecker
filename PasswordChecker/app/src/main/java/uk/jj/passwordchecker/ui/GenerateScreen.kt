@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import uk.jj.passwordchecker.Str
+import uk.jj.passwordchecker.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,16 +53,16 @@ fun GenerateScreen(vm: AppViewModel, onCopy: (String) -> Unit) {
     LaunchedEffect(vm.ready) { if (vm.ready && vm.generated == null) vm.generate() }
     LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top + 8.dp, bottom = 28.dp)) {
         item {
-            ScreenHeader("Make a strong one", "Created on this phone with Password Vault's generator and a secure random source.")
+            ScreenHeader(Str.t(R.string.make_a_strong_one), Str.t(R.string.created_on_this_phone_with_password))
             Spacer(Modifier.height(18.dp))
             val modes = listOf(GeneratorMode.PASSPHRASE, GeneratorMode.PASSWORD, GeneratorMode.PIN)
-            Segmented(listOf("Passphrase", "Password", "PIN"), modes.indexOf(vm.genMode)) { vm.genMode = modes[it]; vm.generate() }
+            Segmented(listOf(Str.t(R.string.passphrase), Str.t(R.string.password), Str.t(R.string.pin)), modes.indexOf(vm.genMode)) { vm.genMode = modes[it]; vm.generate() }
             Spacer(Modifier.height(16.dp))
             val g = vm.generated
             val r = vm.generatedResult
             GlassCard(border = androidx.compose.ui.graphics.Brush.linearGradient(listOf(Brand.Blue.copy(alpha = 0.6f), Brand.Violet.copy(alpha = 0.6f)))) {
                 Text(
-                    if (g == null) AnnotatedString(vm.genError ?: "Getting ready…") else colourise(g, p.ink, p.deep(Brand.Blue), p.deep(Brand.Violet)),
+                    if (g == null) AnnotatedString(vm.genError?.let(Words::show) ?: Str.t(R.string.getting_ready)) else colourise(g, p.ink, p.deep(Brand.Blue), p.deep(Brand.Violet)),
                     style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace, fontSize = if ((g?.length ?: 0) > 28) 19.sp else 23.sp,
                     lineHeight = 30.sp, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                 )
@@ -70,46 +72,46 @@ fun GenerateScreen(vm: AppViewModel, onCopy: (String) -> Unit) {
                         StrengthRing(r.score, size = 46.dp, stroke = 6.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(r.label, style = MaterialTheme.typography.titleSmall, color = p.level(r.score))
+                            Text(Words.show(r.label), style = MaterialTheme.typography.titleSmall, color = p.level(r.score))
                             val farm = r.outcomes.first { it.scenario.id == if (r.isPin) ScenarioId.THIEF else ScenarioId.FARM }
-                            Text((if (r.isPin) "Thief with your phone: " else "Cracking farm: ") + Scenarios.human(farm.fastest), style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
+                            Text(Str.f(if (r.isPin) R.string.thief_time else R.string.farm_time, Words.time(farm.fastest)), style = MaterialTheme.typography.bodySmall, color = p.inkSoft)
                         }
                     }
                     Spacer(Modifier.height(14.dp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AuroraButton("New", Modifier.weight(1f), icon = Icons.Rounded.Casino, enabled = vm.ready) { vm.generate() }
-                    GhostButton("Copy", Modifier.weight(1f), icon = Icons.Rounded.ContentCopy) { g?.let(onCopy) }
+                    AuroraButton(Str.t(R.string.t_new), Modifier.weight(1f), icon = Icons.Rounded.Casino, enabled = vm.ready) { vm.generate() }
+                    GhostButton(Str.t(R.string.copy), Modifier.weight(1f), icon = Icons.Rounded.ContentCopy) { g?.let(onCopy) }
                 }
                 Spacer(Modifier.height(10.dp))
-                GhostButton("Check it", Modifier.fillMaxWidth(), icon = Icons.Rounded.Shield) { vm.checkGenerated() }
+                GhostButton(Str.t(R.string.check_it), Modifier.fillMaxWidth(), icon = Icons.Rounded.Shield) { vm.checkGenerated() }
             }
         }
         item {
-            SectionTitle("Options")
+            SectionTitle(Str.t(R.string.options))
             GlassCard {
                 when (vm.genMode) {
                     GeneratorMode.PASSPHRASE -> {
-                        SliderRow("Words", vm.genWords, 4..12) { vm.genWords = it; vm.generate() }
-                        Hint("Six random words from a list of 7,776. Easy to type, and very hard to crack.")
+                        SliderRow(Str.t(R.string.words), vm.genWords, 4..12) { vm.genWords = it; vm.generate() }
+                        Hint(Str.t(R.string.six_random_words_from_a_list))
                     }
                     GeneratorMode.PASSWORD -> {
-                        SliderRow("Length", vm.genLength, 8..64) { vm.genLength = it; vm.generate() }
-                        ToggleRow("Capital letters", vm.genUpper) { vm.genUpper = it; vm.generate() }
-                        ToggleRow("Small letters", vm.genLower) { vm.genLower = it; vm.generate() }
-                        ToggleRow("Numbers", vm.genDigits) { vm.genDigits = it; vm.generate() }
-                        ToggleRow("Symbols", vm.genSymbols) { vm.genSymbols = it; vm.generate() }
-                        ToggleRow("Avoid look-alikes (0 O 1 l I |)", vm.genAvoidConfusing) { vm.genAvoidConfusing = it; vm.generate() }
+                        SliderRow(Str.t(R.string.length), vm.genLength, 8..64) { vm.genLength = it; vm.generate() }
+                        ToggleRow(Str.t(R.string.capital_letters), vm.genUpper) { vm.genUpper = it; vm.generate() }
+                        ToggleRow(Str.t(R.string.small_letters), vm.genLower) { vm.genLower = it; vm.generate() }
+                        ToggleRow(Str.t(R.string.numbers), vm.genDigits) { vm.genDigits = it; vm.generate() }
+                        ToggleRow(Str.t(R.string.symbols), vm.genSymbols) { vm.genSymbols = it; vm.generate() }
+                        ToggleRow(Str.t(R.string.avoid_look_alikes_0_o_1), vm.genAvoidConfusing) { vm.genAvoidConfusing = it; vm.generate() }
                     }
                     GeneratorMode.PIN -> {
-                        SliderRow("Digits", vm.genPin, 6..12) { vm.genPin = it; vm.generate() }
-                        Hint("Repeats, runs like 1234 and other obvious PINs are never chosen.")
+                        SliderRow(Str.t(R.string.digits), vm.genPin, 6..12) { vm.genPin = it; vm.generate() }
+                        Hint(Str.t(R.string.repeats_runs_like_1234_and_other))
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                if (vm.clearClipboard) "Copied passwords are cleared from the clipboard after 30 seconds." else "Clipboard clearing is off in Settings.",
+                if (vm.clearClipboard) Str.t(R.string.copied_passwords_are_cleared_from_the) else Str.t(R.string.clipboard_clearing_is_off_in_settings),
                 style = MaterialTheme.typography.bodySmall, color = p.inkFaint,
             )
         }

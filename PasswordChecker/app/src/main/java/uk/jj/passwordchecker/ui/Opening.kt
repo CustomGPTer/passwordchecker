@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.passwordchecker.ui
 
+import uk.jj.passwordchecker.Str
+import uk.jj.passwordchecker.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -92,7 +94,7 @@ fun OpeningScreen(onClick: () -> Unit = {}, onDone: () -> Unit) {
             .graphicsLayer { alpha = 1f - out; val s = 1f + out * 0.04f; scaleX = s; scaleY = s }
             .background(OpeningBg)
             .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
-            .semantics { contentDescription = "Password Checker. Private, offline, instant." },
+            .semantics { contentDescription = Str.t(R.string.password_checker_private_offline_instant) },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -145,11 +147,11 @@ fun OpeningScreen(onClick: () -> Unit = {}, onDone: () -> Unit) {
             Text("Password Checker", color = Color.White, style = MaterialTheme.typography.headlineLarge, fontSize = 32.sp)
             Spacer(Modifier.height(8.dp))
             Text(
-                "PRIVATE  ·  OFFLINE  ·  INSTANT", color = Brand.Teal.copy(alpha = tag), style = MaterialTheme.typography.labelLarge,
+                Str.t(R.string.private_offline_instant), color = Brand.Teal.copy(alpha = tag), style = MaterialTheme.typography.labelLarge,
                 letterSpacing = 2.4.sp, fontWeight = FontWeight.ExtraBold,
             )
             Spacer(Modifier.height(30.dp))
-            Text("by Torus Apps", color = Color.White.copy(alpha = 0.55f * tag), style = MaterialTheme.typography.labelMedium)
+            Text(Str.t(R.string.by_torus_apps), color = Color.White.copy(alpha = 0.55f * tag), style = MaterialTheme.typography.labelMedium)
         }
     }
 }

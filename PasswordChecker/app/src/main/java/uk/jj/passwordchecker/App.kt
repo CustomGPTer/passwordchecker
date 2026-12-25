@@ -9,6 +9,7 @@ import uk.jj.passwordchecker.engine.Lists
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        Str.init(this)
         // Load the word lists and the strength checker while the opening screen plays.
         Thread({ runCatching { Lists.analyzer(this) } }, "lists").apply { isDaemon = true }.start()
     }
